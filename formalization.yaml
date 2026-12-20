@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The Third Property B Number: m(3) = 7"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of PropertyBNumber.propertyBNumber_three
+    from google-deepmind/formal-conjectures: the minimum number of edges m(3) in a
+    3-uniform finite hypergraph without Property B (i.e., not 2-colourable without a
+    monochromatic edge) is 7. The upper bound m(3) ≤ 7 is witnessed by the Fano plane on
+    7 vertices, and the lower bound m(3) ≥ 7 is proved by a self-contained finite
+    counting argument over colourings conditioned on up to three pairwise disjoint pairs
+    covering at least |F| - 3 edges.
+  authors:
+    - "Matheus Cavalcante Monteiro"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Matheus Cavalcante Monteiro"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15", "05C65", "05D05"]
+
+sources:
+  - title: "On a combinatorial problem"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Nordisk Matematisk Tidskrift 11 (1963), 5-10"
+    relationship: "independently-proves"
+    license: "unknown"
+    author_endorsement: "n/a"
+    note: >-
+      Introduces the Property B number m(n) and records m(3) = 7 (attained by the Fano
+      plane). The lower bound m(3) ≥ 7 is proved here via an elementary disjoint-pair
+      conditional counting argument.
+  - title: "Problems and results on 3-chromatic hypergraphs and some related questions"
+    authors:
+      - "Paul Erdős"
+      - "László Lovász"
+    type: "paper"
+    location: "Infinite and Finite Sets, Colloq. Math. Soc. János Bolyai 10 (1975), 609-627"
+    relationship: "background"
+    license: "unknown"
+    author_endorsement: "n/a"
+    note: "Standard reference on Property B and the conjecture m(n) = Θ(n 2^n)."
+  - title: "formal-conjectures: FormalConjectures/Wikipedia/PropertyB.lean"
+    type: "formalization"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/eba4bb67f4c92882f9210772cb727e30262a266b/FormalConjectures/Wikipedia/PropertyB.lean"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/eba4bb67f4c92882f9210772cb727e30262a266b/FormalConjectures/Wikipedia/PropertyB.lean"
+    relationship: "background"
+    license: "Apache-2.0"
+    author_endorsement: "not-contacted"
+    note: >-
+      Verbatim source (Apache-2.0) of the target definitions (Finset.HasPropertyB,
+      PropertyBNumber.IsCounterexample, PropertyBNumber.counterexampleSizes,
+      PropertyBNumber.propertyBNumber) and the unproved theorem statement
+      PropertyBNumber.propertyBNumber_three.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/eba4bb67f4c92882f9210772cb727e30262a266b/FormalConjectures/Wikipedia/PropertyB.lean"
+    relationship: "builds-on"
+    note: >-
+      Copies the statement and supporting definitions verbatim from formal-conjectures
+      (which already includes proofs of m(1) = 1 and m(2) = 3) and supplies a complete
+      proof of m(3) = 7.
+
+status:
+  scope: >-
+    Proves PropertyBNumber.propertyBNumber_three (m(3) = 7) in full, matching the exact
+    definitions and statement in google-deepmind/formal-conjectures. Does not prove m(4) = 23,
+    bounds on m(5), or the open Erdős-Lovász asymptotic conjecture.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Google)"]
+      framework: "Google Antigravity"
+      tool_setup: >-
+        AI agent selected the unclaimed target statement from formal-conjectures, designed
+        the disjoint-pair conditional counting lower bound and Fano-plane upper bound,
+        wrote the Lean 4 proof, and verified compilation, axioms, schema validation, and
+        Comparator checks locally.
+      cost:
+        wall_time: "under 1 hour (2026-12-20)"
+        spend_usd: "subscription-based"
+        hardware: "local machine (WSL2 Ubuntu 24.04)"
+      prompting_notes: >-
+        Human maintainer directed the exploration of unproved Lean 4 problems in
+        formal-conjectures, authorized solving an unclaimed research-solved theorem,
+        and requested standalone Palomar packaging.
+  spend_usd: "subscription-based"
+  notes: >-
+    The human author directed target selection, authorized publication, and reviewed the
+    packaged submission; the AI agent authored the Lean proof, verified the build and
+    Comparator checks, and prepared the repository metadata.
+
+fidelity:
+  divergences: >-
+    None known. The definitions Finset.HasPropertyB, PropertyBNumber.IsCounterexample,
+    PropertyBNumber.counterexampleSizes, PropertyBNumber.propertyBNumber and the theorem
+    statement PropertyBNumber.propertyBNumber_three are copied verbatim from
+    google-deepmind/formal-conjectures.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    Mechanically verified in Lean 4 against Mathlib (zero sorry, only standard axioms
+    propext, Classical.choice, Quot.sound) and checked via lake comparator (including
+    independent kernels NanoDa and con-ron) comparing Solution against Challenge. The
+    statement was also compiled directly inside FormalConjectures/Wikipedia/PropertyB.lean
+    to confirm definitional agreement.
+
+alignment:
+  namespace: "PropertyBNumber"
+  statements:
+    - source: "Erdős (1963), m(3) = 7; formal-conjectures FormalConjectures/Wikipedia/PropertyB.lean"
+      lean: "PropertyBNumber.propertyBNumber_three"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact match with PropertyBNumber.propertyBNumber_three in google-deepmind/formal-conjectures."
+
+acknowledgements: >-
+  Mathlib; google-deepmind/formal-conjectures for the formalized statement and
+  definitions; PalomarRegistry/PalomarTemplate for the repository template and checks.
