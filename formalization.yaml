@@ -2,27 +2,25 @@
 version: "v0.4"
 
 project:
-  name: "Property B, Hypergraph r-Colourability, and Known Bounds for Erdős Problem #901"
+  name: "Asymptotic, Local, and Extremal Bounds for Hypergraph Colouring and Property B (Erdős Problem #901)"
   description: >-
-    Standalone Lean 4 / Mathlib formalization of the classical theory of Property B, the
-    Property B number m(n), general hypergraph r-colourability m(n, r), and the known
-    bounds surrounding Erdős Problem #901, matching the exact definitions in
-    google-deepmind/formal-conjectures (PropertyBNumber.propertyBNumber and
-    Hypergraph.minChromaticEdges). The formalization proves m(3) = 7 and the uniqueness of
-    the Fano plane as its sole extremal hypergraph; the exact bridge
-    Hypergraph.minChromaticEdges n (r + 1) = (propertyBNumberR n r : ℕ∞); Erdős (1963)
-    non-uniform and uniform bounds and strict monotonicity; Erdős (1964) probabilistic
-    upper bound m(n) ≤ (1 + o(1)) (e ln 2 / 4) n^2 2^n; Pluhár (2009) and Schmidt (1964)
-    lower bounds; Abbott–Moser (1964) and Abbott–Hanson (1969) constructive recurrences
-    yielding m(5) ≤ 51; Seymour's linear-algebraic theorem |V| ≤ |E| (1974) and the
-    11-vertex 23-edge Seymour–Toft construction proving m(4) ≤ 23; the asymmetric and
-    symmetric Lovász Local Lemma on finite probability spaces together with Erdős–Lovász
-    (1975); the sharp Radhakrishnan–Srinivasan (2000) bound m(n) > c √(n / ln n) 2^(n - 1)
-    for all c < √2 via Cherkashin–Kozik (2015); the Cherkashin–Kozik (2015) global and
-    local r-colouring lower bounds m(n, r), D(n, r) = Ω((n / ln n)^((r - 1) / r) r^n);
-    exact fixed-vertex numbers m_{2n - 1}(n) = m_{2n}(n) = C(2n - 1, n); and the
-    unconditional lower bound m(4) ≥ 15 with structural search-space reductions for
-    Östergård's m(4) ≥ 23.
+    A self-contained Lean 4 / Mathlib formalization of the principal published upper, lower,
+    local, and structural bounds for hypergraph weak r-colourability m(n, r) and the Property B
+    number m(n) = m(n, 2) surrounding Erdős Problem #901, matching the exact definitions in
+    google-deepmind/formal-conjectures. Using a measure-theory-free discrete Fin M birth-time
+    discretization of random greedy r-colouring together with a finite-space Asymmetric Lovász
+    Local Lemma, the formalization proves all three main theorems of Cherkashin–Kozik (2015):
+    the sharp Radhakrishnan–Srinivasan (2000) bound m(n) > c √(n / ln n) 2^(n - 1) for every
+    c < √2, the global r-colouring bound m(n, r) = Ω((n / ln n)^((r - 1) / r) r^n), and the
+    local edge-degree bound D(n, r) = Ω((n / ln n)^((r - 1) / r) r^n). It also formalizes
+    Erdős's (1964) exact asymptotic upper bound m(n) ≤ (1 + o(1)) (e ln 2 / 4) n^2 2^n,
+    Erdős (1963), Schmidt (1964), Abbott–Moser (1964), Abbott–Hanson (1969), Seymour's
+    linear-algebraic theorem |V| ≤ |E| (1974), Erdős–Lovász (1975), Pluhár (2009), the exact
+    bridge Hypergraph.minChromaticEdges n (r + 1) = (propertyBNumberR n r : ℕ∞), m(3) = 7 with
+    uniqueness of the Fano plane, exact fixed-vertex values m_{2n}(n) = C(2n - 1, n), and
+    explicit bounds 15 ≤ m(4) ≤ 23 and 26 ≤ m(5) ≤ 51. The open Erdős–Lovász conjecture
+    m(n) = Θ(n 2^n) and Östergård's (2014) computer-assisted lower bound m(4) ≥ 23 remain
+    outside scope.
   authors:
     - "Matheus Cavalcante Monteiro"
   license: "Apache-2.0"
@@ -34,17 +32,33 @@ classification:
   msc2020: ["05C15", "05C65", "05D05", "05D40"]
 
 sources:
-  - title: "On a combinatorial problem"
+  - title: "A note on random greedy coloring of uniform hypergraphs"
     authors:
-      - "Paul Erdős"
+      - "Danila D. Cherkashin"
+      - "Jakub Kozik"
     type: "paper"
-    location: "Nordisk Matematisk Tidskrift 11 (1963), 5-10"
+    id: "arXiv:1310.1368"
+    location: "Random Structures & Algorithms 47 (2015), 407-413; https://arxiv.org/abs/1310.1368"
+    relationship: "formalizes"
+    license: "unknown"
+    author_endorsement: "not-contacted"
+    note: >-
+      Primary source for Theorems 1, 2, and 3: random greedy r-colouring proof of
+      Radhakrishnan–Srinivasan (c < √2), global r-colouring bound m(n, r), and local
+      edge-degree bound D(n, r) via the Asymmetric Lovász Local Lemma. Formalized here by
+      discretizing birth times on Fin M and taking M → ∞ without MeasureTheory.
+  - title: "Improved bounds and algorithms for hypergraph 2-coloring"
+    authors:
+      - "Jaikumar Radhakrishnan"
+      - "Aravind Srinivasan"
+    type: "paper"
+    location: "Random Structures & Algorithms 16 (2000), 4-32"
     relationship: "independently-proves"
     license: "unknown"
-    author_endorsement: "n/a"
+    author_endorsement: "not-contacted"
     note: >-
-      Introduces the Property B number m(n), proves the probabilistic lower bound
-      m(n) ≥ 2^(n - 1) (and its non-uniform generalization), and records m(3) = 7.
+      Establishes the best known asymptotic lower bound m(n) = Ω(2^n √(n / ln n)) with sharp
+      constant c < √2; proved here via Cherkashin–Kozik's random greedy colouring analysis.
   - title: "On a combinatorial problem, II"
     authors:
       - "Paul Erdős"
@@ -54,6 +68,43 @@ sources:
     license: "unknown"
     author_endorsement: "n/a"
     note: "Proves the asymptotic upper bound m(n) ≤ (1 + o(1)) (e ln 2 / 4) n^2 2^n."
+  - title: "On a combinatorial problem"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Nordisk Matematisk Tidskrift 11 (1963), 5-10"
+    relationship: "independently-proves"
+    license: "unknown"
+    author_endorsement: "n/a"
+    note: "Introduces Property B and m(n), proves m(n) ≥ 2^(n - 1), and records m(3) = 7."
+  - title: "On the two-colouring of hypergraphs"
+    authors:
+      - "P. D. Seymour"
+    type: "paper"
+    location: "Quarterly Journal of Mathematics Oxford (2) 25 (1974), 303-312"
+    relationship: "formalizes"
+    license: "unknown"
+    author_endorsement: "not-contacted"
+    note: "Proves |V| ≤ |E| for minimally non-2-colourable hypergraphs via linear algebra and m(4) ≤ 23."
+  - title: "Problems and results on 3-chromatic hypergraphs and some related questions"
+    authors:
+      - "Paul Erdős"
+      - "László Lovász"
+    type: "paper"
+    location: "Infinite and Finite Sets, Colloq. Math. Soc. János Bolyai 10 (1975), 609-627"
+    relationship: "formalizes"
+    license: "unknown"
+    author_endorsement: "n/a"
+    note: "Introduces the Lovász Local Lemma, local Property B conditions, and the m(n) = Θ(n 2^n) conjecture."
+  - title: "Greedy colorings of uniform hypergraphs"
+    authors:
+      - "András Pluhár"
+    type: "paper"
+    location: "Random Structures & Algorithms 35 (2009), 216-221"
+    relationship: "formalizes"
+    license: "unknown"
+    author_endorsement: "not-contacted"
+    note: "Random-order greedy colouring proving n C(2n - 1, n) ≤ m(n)(m(n) - 1) and m(n) = Ω(n^(1/4) 2^n)."
   - title: "Ein kombinatorisches Problem von P. Erdős und A. Hajnal"
     authors:
       - "Wolfgang M. Schmidt"
@@ -61,8 +112,8 @@ sources:
     location: "Acta Mathematica Academiae Scientiarum Hungaricae 15 (1964), 373-374"
     relationship: "independently-proves"
     license: "unknown"
-    author_endorsement: "n/a"
-    note: "Lower bound m(n) > (n / (n + 4)) 2^n (derived here from Pluhár's finite inequality)."
+    author_endorsement: "not-contacted"
+    note: "Lower bound m(n) > (n / (n + 4)) 2^n (derived here from Pluhár's finite bound)."
   - title: "On a combinatorial problem of Erdős and Hajnal"
     authors:
       - "H. L. Abbott"
@@ -81,90 +132,45 @@ sources:
     location: "Canadian Mathematical Bulletin 12 (1969), 823-829"
     relationship: "formalizes"
     license: "unknown"
-    author_endorsement: "n/a"
-    note: "Proves the odd and even recurrences and deduces m(5) ≤ 51."
-  - title: "On the two-colouring of hypergraphs"
-    authors:
-      - "P. D. Seymour"
-    type: "paper"
-    location: "Quarterly Journal of Mathematics Oxford (2) 25 (1974), 303-312"
-    relationship: "formalizes"
-    license: "unknown"
-    author_endorsement: "n/a"
-    note: "Proves |V| ≤ |E| for minimally non-2-colourable hypergraphs and m(4) ≤ 23."
-  - title: "Problems and results on 3-chromatic hypergraphs and some related questions"
-    authors:
-      - "Paul Erdős"
-      - "László Lovász"
-    type: "paper"
-    location: "Infinite and Finite Sets, Colloq. Math. Soc. János Bolyai 10 (1975), 609-627"
-    relationship: "formalizes"
-    license: "unknown"
-    author_endorsement: "n/a"
-    note: "Introduces the Lovász Local Lemma and local Property B conditions."
-  - title: "Improved bounds and algorithms for hypergraph 2-coloring"
-    authors:
-      - "Jaikumar Radhakrishnan"
-      - "Aravind Srinivasan"
-    type: "paper"
-    location: "Random Structures & Algorithms 16 (2000), 4-32"
-    relationship: "independently-proves"
-    license: "unknown"
-    author_endorsement: "n/a"
-    note: "Best known asymptotic lower bound m(n) = Ω(2^n √(n / ln n)) with sharp constant c < √2."
-  - title: "Greedy colorings of uniform hypergraphs"
-    authors:
-      - "András Pluhár"
-    type: "paper"
-    location: "Random Structures & Algorithms 35 (2009), 216-221"
-    relationship: "formalizes"
-    license: "unknown"
-    author_endorsement: "n/a"
-    note: "Random-order greedy colouring proving n C(2n - 1, n) ≤ m(n)(m(n) - 1) and m(n) = Ω(n^(1/4) 2^n)."
-  - title: "A note on random greedy coloring of uniform hypergraphs"
-    authors:
-      - "Danila D. Cherkashin"
-      - "Jakub Kozik"
-    type: "paper"
-    location: "Random Structures & Algorithms 47 (2015), 407-413 (arXiv:1310.1368)"
-    relationship: "formalizes"
-    license: "unknown"
-    author_endorsement: "n/a"
-    note: >-
-      Unified discrete-limit formalization of Radhakrishnan–Srinivasan (r = 2), global
-      r-colouring bound m(n, r) = Ω((n / ln n)^((r - 1) / r) r^n), and local LLL version
-      D(n, r) = Ω((n / ln n)^((r - 1) / r) r^n).
-  - title: "formal-conjectures: FormalConjectures/Wikipedia/PropertyB.lean and Erdős Problem #901"
-    type: "formalization"
-    id: "https://github.com/google-deepmind/formal-conjectures/blob/eba4bb67f4c92882f9210772cb727e30262a266b/FormalConjectures/Wikipedia/PropertyB.lean"
-    location: "https://github.com/google-deepmind/formal-conjectures/blob/eba4bb67f4c92882f9210772cb727e30262a266b/FormalConjectures/Wikipedia/PropertyB.lean"
-    relationship: "background"
-    license: "Apache-2.0"
     author_endorsement: "not-contacted"
-    note: >-
-      Verbatim source (Apache-2.0) of the target definitions (Finset.HasPropertyB,
-      PropertyBNumber.propertyBNumber, Finset.IsUniform, Finset.HypergraphColorable,
-      Finset.HasHypergraphChromaticNumber, Hypergraph.minChromaticEdges) and the unproved
-      statement PropertyBNumber.propertyBNumber_three.
+    note: "Proves the odd and even recurrences and deduces m(5) ≤ 51."
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/eba4bb67f4c92882f9210772cb727e30262a266b/FormalConjectures/Wikipedia/PropertyB.lean"
     relationship: "builds-on"
     note: >-
-      Copies the definitions and m(3) = 7 statement verbatim from formal-conjectures, proves
-      m(3) = 7 and the exact equivalence with Hypergraph.minChromaticEdges, and formalizes the
-      classical literature around Erdős Problem #901.
+      Verbatim source (Apache-2.0) of Finset.HasPropertyB, PropertyBNumber.IsCounterexample,
+      PropertyBNumber.counterexampleSizes, PropertyBNumber.propertyBNumber, and the open sorry
+      statement PropertyBNumber.propertyBNumber_three (m(3) = 7).
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/5f895c05f41b1e370046994efbea9156eccb9252/FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean"
+    relationship: "builds-on"
+    note: >-
+      Verbatim source (Apache-2.0) of Finset.IsUniform, Finset.IsProperHypergraphColoring,
+      Finset.HypergraphColorable, Finset.HasHypergraphChromaticNumber, and
+      Hypergraph.minChromaticEdges used in FormalConjectures/ErdosProblems/901.lean.
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000001"
+    relationship: "independent"
+    note: >-
+      Independent Lean 4 formalization of Erdős Problem #629 (list chromatic number of bipartite
+      graphs n(k), including the Radhakrishnan–Srinivasan lower bound for n(k)). Our development
+      independently formalizes the sharp c < √2 Property B constant, general r-colouring
+      m(n, r), local LLL threshold D(n, r), and Erdős (1964) directly for Erdős Problem #901.
+  - id: "https://www.isa-afp.org/entries/Lovasz_Local.html"
+    relationship: "independent"
+    note: >-
+      Independent Isabelle/HOL formalization of the Lovász Local Lemma and Erdős (1963)
+      Property B bound by Chelsea Edmonds and Lawrence C. Paulson (AFP 2023-2024).
 
 status:
   scope: >-
-    Proves all 34 statements declared in Challenge.lean (verified by lake comparator),
-    including m(3) = 7, Fano plane uniqueness, the bridge to Hypergraph.minChromaticEdges,
-    Erdős (1963/1964), Schmidt (1964), Abbott–Moser (1964), Abbott–Hanson (1969), Seymour
-    (1974), Lovász Local Lemma and Erdős–Lovász (1975), Pluhár (2009), Radhakrishnan–Srinivasan
-    (2000), Cherkashin–Kozik (2015) global and local r-colouring bounds, exact fixed-vertex
-    numbers m_{2n - 1}(n) = m_{2n}(n) = C(2n - 1, n), and explicit bounds 15 ≤ m(4) ≤ 23 and
-    26 ≤ m(5) ≤ 51. Does not certify Östergård's exhaustive computer search for m(4) ≥ 23 or
-    resolve the open Erdős–Lovász conjecture m(n) = Θ(n 2^n).
+    Proves all 21 flagship statements in Challenge.lean (and additional supporting theorems
+    across 13 modules in PropertyBThree/), covering Cherkashin–Kozik (2015) Theorems 1–3,
+    Radhakrishnan–Srinivasan (2000), Erdős (1963/1964), Schmidt (1964), Abbott–Moser (1964),
+    Abbott–Hanson (1969), Seymour (1974), Lovász Local Lemma and Erdős–Lovász (1975), Pluhár
+    (2009), Fano plane uniqueness, exact fixed-vertex values m_{2n}(n) = C(2n - 1, n), and
+    explicit bounds 15 ≤ m(4) ≤ 23 and 26 ≤ m(5) ≤ 51. Does not certify Östergård's (2014)
+    exhaustive computer search for m(4) ≥ 23 or settle the open Erdős–Lovász conjecture
+    m(n) = Θ(n 2^n).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -178,43 +184,42 @@ automation:
       models: ["Gemini (Google)"]
       framework: "Google Antigravity"
       tool_setup: >-
-        AI agent formalized all modules in Lean 4 / Mathlib v4.37.1, designed the
-        measure-theory-free discrete Fin M limit proofs for Cherkashin–Kozik (2015) and the
-        finite-space Lovász Local Lemma, and verified compilation, axiom audits, source checks,
-        and lake comparator checks locally.
+        AI agent authored the Lean 4 / Mathlib v4.37.1 formalization across 13 modular files,
+        designed the measure-theory-free discrete Fin M birth-time proof of Cherkashin–Kozik
+        (2015) and the finite-space Lovász Local Lemma, and verified builds, axiom audits,
+        metadata schema checks, and Comparator / independent-kernel checks.
       cost:
-        wall_time: "approx. 4 hours total across sessions (2026-12-20 to 2026-12-21)"
+        wall_time: "approx. 4.5 hours across sessions (2026-12-20 to 2026-12-21)"
         spend_usd: "subscription-based"
-        hardware: "local Windows / WSL2 workstation"
+        hardware: "local Windows workstation + GitHub Actions Ubuntu CI"
       prompting_notes: >-
-        Human maintainer selected target gaps in Erdős Problem #901 and formal-conjectures,
-        guided the roadmap across three tiers (foundational, intermediate, and advanced
-        probabilistic/local bounds), and authorized packaging and submission.
+        Human maintainer selected Erdős Problem #901 and the formalization gaps across the
+        Property B / r-colourability literature, guided the staged expansion from m(3) = 7 to
+        the full asymptotic/local theory, and authorized publication.
   spend_usd: "subscription-based"
   notes: >-
-    The human author directed theorem selection, scope expansion, and publication; the AI
-    agent authored the Lean 4 proofs, ran axiom and comparator verification, and updated
-    repository documentation and metadata.
+    The human author directed target selection, scope, and publication; the AI agent authored
+    the Lean 4 proofs, ran local and CI verification, and prepared repository metadata.
 
 fidelity:
   divergences: >-
-    None known. The definitions Finset.HasPropertyB, PropertyBNumber.IsCounterexample,
-    PropertyBNumber.counterexampleSizes, PropertyBNumber.propertyBNumber, Finset.IsUniform,
-    Finset.IsProperHypergraphColoring, Finset.HypergraphColorable,
-    Finset.HasHypergraphChromaticNumber, and Hypergraph.minChromaticEdges are copied verbatim
-    from google-deepmind/formal-conjectures. For the Cherkashin–Kozik (2015) proofs, the
-    continuous [0, 1] birth-time model is discretized over Fin M with M → ∞, yielding exact
-    matching statements with zero measure-theory dependencies.
+    The hypergraph colouring and Property B definitions are copied verbatim from
+    google-deepmind/formal-conjectures. For lovasz_local_lemma_asymmetric, probability spaces
+    are formulated as finite weighted spaces (fprob / avoidAll) rather than general measure
+    spaces; this suffices verbatim for all finite combinatorial applications (including
+    Erdős–Lovász 1975 and Cherkashin–Kozik Theorem 3). For fano_uniqueness_equiv, isomorphism
+    is stated on the active vertex set F.biUnion id (mod isolated vertices). In Cherkashin–Kozik
+    (2015), continuous [0, 1] birth times are discretized on Fin M with M → ∞ inside the proof,
+    leaving the theorem statements unchanged.
 
 review:
   status: "self-assessed"
-  reviewers:
-    - "none"
+  reviewers: []
   notes: >-
     Mechanically verified in Lean 4.37.1 against Mathlib (zero sorry, zero native_decide,
-    only standard axioms propext, Classical.choice, Quot.sound) and checked via lake
+    only standard axioms propext, Classical.choice, Quot.sound) and audited via lake
     comparator (Lean default kernel plus independent external kernels NanoDa and con-ron)
-    comparing all 34 statements in Solution against Challenge.
+    in GitHub Actions CI across all 21 statements in Challenge.lean.
 
 alignment:
   namespace: "PropertyBNumber"
@@ -223,57 +228,107 @@ alignment:
       lean: "PropertyBNumber.propertyBNumber_three"
       module: "Challenge"
       status: "proved"
-      note: "Exact match with PropertyBNumber.propertyBNumber_three in google-deepmind/formal-conjectures."
-    - source: "Uniqueness of the Fano plane as extremal hypergraph for m(3) = 7"
+      note: "Exact match with PropertyBNumber.propertyBNumber_three in formal-conjectures."
+    - source: "Classical extremal uniqueness of PG(2, 2) for m(3) = 7"
       lean: "PropertyBNumber.fano_uniqueness_equiv"
       module: "Challenge"
       status: "proved"
-      note: "Every 3-uniform 7-edge hypergraph without Property B is isomorphic on its active vertices to PG(2, 2)."
-    - source: "formal-conjectures ErdosProblems/901.lean bridge"
+      note: "Any 3-uniform 7-edge hypergraph without Property B is isomorphic on F.biUnion id to fanoPlane."
+    - source: "Bridge between PropertyBNumber.propertyBNumber and Hypergraph.minChromaticEdges"
       lean: "PropertyBNumber.minChromaticEdges_three_eq_propertyBNumber"
       module: "Challenge"
       status: "proved"
-      note: "Exact equivalence Hypergraph.minChromaticEdges n 3 = (propertyBNumber n : ℕ∞) for all n ≥ 2."
-    - source: "Erdős (1963), lower bound m(n) ≥ 2^(n - 1)"
+      note: "Exact equality Hypergraph.minChromaticEdges n 3 = (propertyBNumber n : ℕ∞) for n ≥ 2."
+    - source: "General chromatic bridge between propertyBNumberR and Hypergraph.minChromaticEdges"
+      lean: "PropertyBNumber.minChromaticEdges_succ_eq_propertyBNumberR"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact equality Hypergraph.minChromaticEdges n (r + 1) = (propertyBNumberR n r : ℕ∞) for n ≥ 2, r ≥ 1."
+    - source: "Erdős (1963), non-uniform probabilistic criterion"
+      lean: "PropertyBNumber.hasPropertyB_of_sum_lt_one"
+      module: "Challenge"
+      status: "proved"
+      note: "∑ e ∈ F, 2 ^ (1 - |e|) < 1 implies F.HasPropertyB."
+    - source: "Erdős (1963), uniform lower bound"
       lean: "PropertyBNumber.two_pow_pred_le_propertyBNumber"
       module: "Challenge"
       status: "proved"
-      note: "Derived from the non-uniform bound hasPropertyB_of_sum_lt_one."
-    - source: "Erdős (1964), asymptotic upper bound m(n) ≤ (1 + o(1)) (e ln 2 / 4) n^2 2^n"
+      note: "2 ^ (n - 1) ≤ m(n) for all n ≥ 1."
+    - source: "Strict monotonicity of m(n)"
+      lean: "PropertyBNumber.propertyBNumber_lt_succ"
+      module: "Challenge"
+      status: "proved"
+      note: "m(n) < m(n + 1) for all n ≥ 1."
+    - source: "Erdős (1964), asymptotic upper bound"
       lean: "PropertyBNumber.propertyBNumber_le_erdos1964_asymptotic"
       module: "Challenge"
       status: "proved"
-      note: "Proves the exact Erdős (1964) asymptotic constant e ln 2 / 4 together with universal m(n) ≤ n^2 2^n."
-    - source: "Pluhár (2009) and Schmidt (1964) lower bounds"
+      note: "For every ε > 0, eventually m(n) ≤ (1 + ε) * (e * ln 2 / 4) * n^2 * 2^n."
+    - source: "Pluhár (2009), random-order greedy lower bound"
       lean: "PropertyBNumber.pluhar_lower_bound"
       module: "Challenge"
       status: "proved"
-      note: "Proves (1/2) n^(1/4) 2^n ≤ m(n) and derives Schmidt's (n / (n + 4)) 2^n < m(n)."
-    - source: "Seymour (1974), |V| ≤ |E| for minimally non-2-colourable hypergraphs"
+      note: "(1 / 2) * n^(1 / 4) * 2^n ≤ m(n) for all n ≥ 1."
+    - source: "Schmidt (1964), lower bound"
+      lean: "PropertyBNumber.schmidt_1964_lower_bound"
+      module: "Challenge"
+      status: "proved"
+      note: "(n / (n + 4)) * 2^n < m(n) for all n ≥ 1."
+    - source: "Abbott–Moser (1964), product recurrence"
+      lean: "PropertyBNumber.propertyBNumber_mul_le"
+      module: "Challenge"
+      status: "proved"
+      note: "m(a * b) ≤ m(a) * m(b)^a for all a, b ≥ 1."
+    - source: "Abbott–Hanson (1969), odd recurrence"
+      lean: "PropertyBNumber.propertyBNumber_odd_recurrence"
+      module: "Challenge"
+      status: "proved"
+      note: "m(2k + 3) ≤ (2k + 3) * m(2k + 1) + 2^(2k + 2) for all k."
+    - source: "Seymour (1974), Theorem 1 (|V| ≤ |E|)"
       lean: "PropertyBNumber.support_card_le_card_of_minimal_not_hasPropertyB"
       module: "Challenge"
       status: "proved"
-      note: "Linear-algebraic proof over ℚ via rank-nullity."
-    - source: "Erdős–Lovász (1975), Asymmetric and Symmetric Lovász Local Lemma"
+      note: "Every minimally non-2-colourable finite hypergraph satisfies (F.biUnion id).card ≤ F.card."
+    - source: "Erdős–Lovász (1975), Asymmetric Lovász Local Lemma"
       lean: "PropertyBNumber.lovasz_local_lemma_asymmetric"
       module: "Challenge"
       status: "proved"
-      note: "Finite probability space formulation with local Property B corollaries (e(d + 1) ≤ 2^(n - 1) and 4d ≤ 2^(n - 1))."
-    - source: "Radhakrishnan–Srinivasan (2000), sharp constant c < √2"
+      note: "Finite-space asymmetric Lovász Local Lemma proved by division-free strong induction."
+    - source: "Erdős–Lovász (1975), local Property B condition"
+      lean: "PropertyBNumber.hasPropertyB_of_edge_inter_le_exp"
+      module: "Challenge"
+      status: "proved"
+      note: "e * (d + 1) ≤ 2^(n - 1) implies Property B when every edge meets ≤ d other edges."
+    - source: "Radhakrishnan–Srinivasan (2000) / Cherkashin–Kozik (2015, Theorem 1)"
       lean: "PropertyBNumber.radhakrishnan_srinivasan_sharp"
       module: "Challenge"
       status: "proved"
-      note: "Proves c √(n / ln n) 2^(n - 1) < m(n) eventually for every c < √2, and m(n) = Ω(2^n √(n / ln n))."
-    - source: "Cherkashin–Kozik (2015), Theorems 2 and 3 (global and local r-colouring bounds)"
+      note: "Sharp constant c < √2: eventually c * √(n / ln n) * 2^(n - 1) < m(n)."
+    - source: "Cherkashin–Kozik (2015, Theorem 2), global r-colouring bound"
       lean: "PropertyBNumber.cherkashin_kozik_rColor_isBigO"
       module: "Challenge"
       status: "proved"
-      note: "Proves m(n, r), minChromaticEdges(n, r + 1), and local D(n, r) are Ω((n / ln n)^((r - 1) / r) r^n)."
-    - source: "Small uniform bounds m(4) and m(5)"
+      note: "m(n, r) = Ω((n / ln n)^((r - 1) / r) * r^n) for every fixed r ≥ 2."
+    - source: "Cherkashin–Kozik (2015, Theorem 3), local r-colouring bound"
+      lean: "PropertyBNumber.cherkashin_kozik_local_isBigO"
+      module: "Challenge"
+      status: "proved"
+      note: "D(n, r) = Ω((n / ln n)^((r - 1) / r) * r^n) for every fixed r ≥ 2 via Asymmetric LLL."
+    - source: "Exact fixed-vertex Property B number on 2n vertices"
+      lean: "PropertyBNumber.fixedVertexPropertyBNumber_two_mul"
+      module: "Challenge"
+      status: "proved"
+      note: "m_{2n}(n) = C(2n - 1, n) for all n ≥ 1 (giving m_8(4) = 35 and m_10(5) = 126)."
+    - source: "Seymour (1974) / Toft (1975) upper bound and Seymour + balanced-split lower bound for m(4)"
       lean: "PropertyBNumber.propertyBNumber_four_bounds"
       module: "Challenge"
       status: "proved"
-      note: "Proves 15 ≤ m(4) ≤ 23 (Seymour–Toft upper bound; Seymour + balanced-split lower bound) and 26 ≤ m(5) ≤ 51."
+      note: "15 ≤ m(4) ≤ 23 (explicit 11-vertex 23-edge hypergraph; unconditional lower bound 15)."
+    - source: "Pluhár (2009) lower bound and Abbott–Hanson (1969) upper bound for m(5)"
+      lean: "PropertyBNumber.propertyBNumber_five_bounds"
+      module: "Challenge"
+      status: "proved"
+      note: "26 ≤ m(5) ≤ 51 (structural Abbott–Hanson recurrence from m(3) = 7)."
 
 acknowledgements: >-
   Mathlib; google-deepmind/formal-conjectures for the formalized statements and
