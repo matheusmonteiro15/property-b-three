@@ -1,3 +1,15 @@
 module
 
 public import PropertyBThree.Basic
+public import PropertyBThree.Erdos1963
+public import PropertyBThree.ChromaticBridge
+public import PropertyBThree.SeymourFour
+public import PropertyBThree.FanoUniqueness
+public import PropertyBThree.Erdos1964
+public import PropertyBThree.PluharSchmidt
+public import PropertyBThree.AbbottHanson
+public import PropertyBThree.SeymourMinEdges
+public import PropertyBThree.LovaszLocalLemma
+public import PropertyBThree.RadhakrishnanSrinivasan
+public import PropertyBThree.CherkashinKozik
+public import PropertyBThree.FourUniformReduction
