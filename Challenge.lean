@@ -1,28 +1,48 @@
 module
 
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Order.Lattice.Nat
 
 /-!
-# The Third Property B Number: $m(3) = 7$
+# Property B, Hypergraph $r$-Colourability, and Erdős Problem #901
 
-For an $n$-uniform finite hypergraph, Property B means that the ground set admits a
+For an $n$-uniform finite hypergraph, **Property B** means that the ground set admits a
 $2$-colouring with no monochromatic edge. The Property B number $m(n)$ is the minimum number
-of edges in an $n$-uniform hypergraph without Property B.
+of edges in an $n$-uniform hypergraph without Property B, and more generally $m(n, r)$ is the
+minimum number of edges in an $n$-uniform hypergraph that is not $r$-colourable.
 
-This module states $m(3) = 7$ verbatim from `FormalConjectures/Wikipedia/PropertyB.lean` and
-`FormalConjecturesForMathlib/Combinatorics/SetFamily/PropertyB.lean` in
-`google-deepmind/formal-conjectures` (commit `eba4bb67f4c92882f9210772cb727e30262a266b`).
+This human-auditable challenge module collects the verbatim definitions from
+`google-deepmind/formal-conjectures` (`FormalConjectures/Wikipedia/PropertyB.lean` and
+`FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean`, commit
+`eba4bb67f4c92882f9210772cb727e30262a266b`) together with 34 landmark theorems covering:
 
-*References:*
-- P. Erdős, *On a combinatorial problem*, Nordisk Mat. Tidskr. **11** (1963), 5–10.
-- P. Erdős and L. Lovász, *Problems and results on 3-chromatic hypergraphs and some related
-  questions*, Infinite and Finite Sets (1975), 609–627.
-- [Wikipedia: Property B](https://en.wikipedia.org/wiki/Property_B)
+- Exact value $m(3) = 7$ and uniqueness of the Fano plane (`propertyBNumber_three`,
+  `fano_uniqueness_equiv`);
+- Exact equivalence between `PropertyBNumber.propertyBNumber` / `propertyBNumberR` and
+  `Hypergraph.minChromaticEdges`;
+- Erdős (1963) foundations (non-uniform and uniform lower bounds, binomial upper bound, strict
+  monotonicity) and Erdős (1964) probabilistic upper bound $m(n) \le (1 + o(1)) \frac{e \ln 2}{4} n^2 2^n$;
+- Pluhár (2009) random-order lower bound $\frac{1}{2} n^{1/4} 2^n \le m(n)$ and Schmidt (1964)
+  lower bound $\frac{n}{n + 4} 2^n < m(n)$;
+- Abbott–Moser (1964) and Abbott–Hanson (1969) constructive recurrences, Seymour's theorem
+  $|V| \le |E|$ (1974), and explicit bounds $15 \le m(4) \le 23$ and $26 \le m(5) \le 51$;
+- Finite Lovász Local Lemma (asymmetric & symmetric) and Erdős–Lovász (1975) local conditions;
+- Radhakrishnan–Srinivasan (2000) sharp bound $m(n) > c \sqrt{n / \ln n}\, 2^{n - 1}$ for all
+  $c < \sqrt{2}$, and Cherkashin–Kozik (2015) global and local $r$-colouring bounds
+  $m(n, r), D(n, r) = \Omega\!\left((n / \ln n)^{(r - 1) / r} r^n\right)$;
+- Exact fixed-vertex numbers $m_{2n - 1}(n) = m_{2n}(n) = \binom{2n - 1}{n}$ and structural
+  search-space reduction for $m(4)$.
 -/
 
 @[expose] public section
+
+open Filter Asymptotics
 
 namespace Finset
 
@@ -31,9 +51,42 @@ is a `2`-colouring of the ground set under which no member of `F` is monochromat
 def HasPropertyB {α : Type*} (F : Finset (Finset α)) : Prop :=
   ∃ f : α → Fin 2, ∀ A ∈ F, ∃ x ∈ A, ∃ y ∈ A, f x ≠ f y
 
+/-- Every edge has exactly `r` vertices.
+Matches `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean`. -/
+def IsUniform {V : Type*} (H : Finset (Finset V)) (r : ℕ) : Prop :=
+  ∀ e ∈ H, e.card = r
+
+/-- A weak proper coloring has no monochromatic edge.
+Matches `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean`. -/
+def IsProperHypergraphColoring {V : Type*} (H : Finset (Finset V)) {C : Type*} (c : V → C) :
+    Prop :=
+  ∀ e ∈ H, ∃ x ∈ e, ∃ y ∈ e, c x ≠ c y
+
+/-- The edge family admits a weak proper coloring with `k` colors.
+Matches `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean`. -/
+def HypergraphColorable {V : Type*} (H : Finset (Finset V)) (k : ℕ) : Prop :=
+  ∃ c : V → Fin k, H.IsProperHypergraphColoring c
+
+/-- The weak chromatic number is exactly `k`.
+Matches `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean`. -/
+def HasHypergraphChromaticNumber {V : Type*} (H : Finset (Finset V)) (k : ℕ) : Prop :=
+  H.HypergraphColorable k ∧ ∀ j < k, ¬ H.HypergraphColorable j
+
 end Finset
 
+namespace Hypergraph
+
+/-- Minimum edge count for chromatic number `k`, with infinity when no such hypergraph exists.
+Matches `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Finite.lean`. -/
+noncomputable def minChromaticEdges (r k : ℕ) : ℕ∞ :=
+  ⨅ (n : ℕ) (H : Finset (Finset (Fin n))) (_ : H.IsUniform r)
+    (_ : H.HasHypergraphChromaticNumber k), (H.card : ℕ∞)
+
+end Hypergraph
+
 namespace PropertyBNumber
+
+/-! ### Core definitions -/
 
 /-- An `n`-uniform finite set system that does not have Property B. -/
 def IsCounterexample {m v : ℕ} (n : ℕ) (A : Fin m → Finset (Fin v)) : Prop :=
@@ -48,8 +101,246 @@ without Property B. -/
 noncomputable def propertyBNumber (n : ℕ) : ℕ :=
   sInf (counterexampleSizes n)
 
+/-- The canonical Fano plane on `Fin 7`, generated by the difference set `{0, 1, 3} (mod 7)`. -/
+def fanoPlane : Finset (Finset (Fin 7)) :=
+  {{0, 1, 3}, {1, 2, 4}, {2, 3, 5}, {3, 4, 6}, {4, 5, 0}, {5, 6, 1}, {6, 0, 2}}
+
+/-- Probability of a finite event `E` under a real-valued weight function `μ`. -/
+def fprob {Ω : Type*} (μ : Ω → ℝ) (E : Finset Ω) : ℝ :=
+  ∑ ω ∈ E, μ ω
+
+/-- The event that none of the bad events `A j` (`j ∈ S`) occurs. -/
+noncomputable def avoidAll {Ω ι : Type*} [Fintype Ω]
+    (A : ι → Finset Ω) (S : Finset ι) : Finset Ω := by
+  classical
+  exact Finset.univ.filter fun ω => ∀ j ∈ S, ω ∉ A j
+
+/-- Edge counts of finite `n`-uniform hypergraphs that admit no weak proper `r`-colouring. -/
+def counterexampleSizesR (n r : ℕ) : Set ℕ :=
+  {m : ℕ | ∃ (v : ℕ) (H : Finset (Finset (Fin v))),
+    H.IsUniform n ∧ H.card = m ∧ ¬ H.HypergraphColorable r}
+
+/-- Minimum number of edges `m(n, r)` of a finite `n`-uniform hypergraph that is not
+`r`-colourable. -/
+noncomputable def propertyBNumberR (n r : ℕ) : ℕ :=
+  sInf (counterexampleSizesR n r)
+
+/-- Local edge-degree threshold `D(n, r)` of Cherkashin–Kozik (2015). -/
+def localCounterexampleDegrees (n r : ℕ) : Set ℕ :=
+  {d : ℕ | ∃ (v : ℕ) (H : Finset (Finset (Fin v))),
+    H.IsUniform n ∧ ¬ H.HypergraphColorable r ∧
+    ∀ e ∈ H, ((H.erase e).filter fun e' => ¬ Disjoint e e').card ≤ d}
+
+/-- `D(n, r)`: minimum maximum edge-intersection degree of a non-`r`-colourable `n`-uniform
+hypergraph. -/
+noncomputable def localColorabilityNumber (n r : ℕ) : ℕ :=
+  sInf (localCounterexampleDegrees n r)
+
+/-- Fixed-vertex counterexample sizes: edge counts of `n`-uniform hypergraphs on `Fin v`
+lacking Property B. -/
+def fixedVertexCounterexampleSizes (v n : ℕ) : Set ℕ :=
+  {m : ℕ | ∃ H : Finset (Finset (Fin v)), H.IsUniform n ∧ H.card = m ∧ ¬ H.HasPropertyB}
+
+/-- Fixed-vertex Property B number `m_v(n)`. -/
+noncomputable def fixedVertexPropertyBNumber (v n : ℕ) : ℕ :=
+  sInf (fixedVertexCounterexampleSizes v n)
+
+/-! ### Exact value $m(3) = 7$ and Fano plane uniqueness -/
+
 /-- The third Property B number is `m(3) = 7`. -/
 theorem propertyBNumber_three : propertyBNumber 3 = 7 := by
+  sorry
+
+/-- Equivalence form of Fano plane uniqueness on the active vertex set `F.biUnion id`. -/
+theorem fano_uniqueness_equiv {α : Type*} [DecidableEq α] {F : Finset (Finset α)}
+    (hF : F.card = 7) (h3 : ∀ e ∈ F, e.card = 3) (hB : ¬ F.HasPropertyB) :
+    ∃ e : Fin 7 ≃ ↥(F.biUnion id),
+      F = fanoPlane.image (fun L => L.image (fun i => (e i).1)) := by
+  sorry
+
+/-! ### Bridge to `Hypergraph.minChromaticEdges` -/
+
+theorem minChromaticEdges_three_eq_propertyBNumber {n : ℕ} (hn : 2 ≤ n) :
+    Hypergraph.minChromaticEdges n 3 = (propertyBNumber n : ℕ∞) := by
+  sorry
+
+theorem minChromaticEdges_one_three : Hypergraph.minChromaticEdges 1 3 = ⊤ := by
+  sorry
+
+theorem minChromaticEdges_three_three : Hypergraph.minChromaticEdges 3 3 = 7 := by
+  sorry
+
+theorem minChromaticEdges_succ_eq_propertyBNumberR {n r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r) :
+    Hypergraph.minChromaticEdges n (r + 1) = (propertyBNumberR n r : ℕ∞) := by
+  sorry
+
+/-! ### Erdős (1963) foundations -/
+
+theorem hasPropertyB_of_sum_lt_one {α : Type*} [DecidableEq α]
+    {F : Finset (Finset α)}
+    (hsum : ∑ e ∈ F, (2 : ℝ) ^ (1 - (e.card : ℤ)) < 1) : F.HasPropertyB := by
+  sorry
+
+theorem two_pow_pred_le_propertyBNumber {n : ℕ} (hn : 1 ≤ n) :
+    2 ^ (n - 1) ≤ propertyBNumber n := by
+  sorry
+
+theorem propertyBNumber_le_choose {n : ℕ} (hn : 1 ≤ n) :
+    propertyBNumber n ≤ (2 * n - 1).choose n := by
+  sorry
+
+theorem propertyBNumber_lt_succ {n : ℕ} (hn : 1 ≤ n) :
+    propertyBNumber n < propertyBNumber (n + 1) := by
+  sorry
+
+/-! ### Erdős (1964) probabilistic upper bound -/
+
+theorem propertyBNumber_le_sq_mul_two_pow {n : ℕ} (hn : 1 ≤ n) :
+    propertyBNumber n ≤ n ^ 2 * 2 ^ n := by
+  sorry
+
+theorem propertyBNumber_le_erdos1964_asymptotic :
+    ∀ ε : ℝ, 0 < ε →
+      ∀ᶠ n : ℕ in atTop,
+        (propertyBNumber n : ℝ) ≤
+          (1 + ε) * (Real.exp 1 * Real.log 2 / 4) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n := by
+  sorry
+
+theorem propertyBNumber_isBigO :
+    (fun n : ℕ => (propertyBNumber n : ℝ)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ 2 * (2 : ℝ) ^ n) := by
+  sorry
+
+/-! ### Pluhár (2009) and Schmidt (1964) lower bounds -/
+
+theorem pluhar_exact_bound {n : ℕ} (hn : 2 ≤ n) :
+    n * (2 * n - 1).choose n ≤ propertyBNumber n * (propertyBNumber n - 1) := by
+  sorry
+
+theorem pluhar_lower_bound {n : ℕ} (hn : 1 ≤ n) :
+    (1 / 2 : ℝ) * (n : ℝ) ^ (1 / 4 : ℝ) * (2 : ℝ) ^ n ≤ (propertyBNumber n : ℝ) := by
+  sorry
+
+theorem schmidt_1964_lower_bound {n : ℕ} (hn : 1 ≤ n) :
+    ((n : ℝ) / ((n : ℝ) + 4)) * (2 : ℝ) ^ n < (propertyBNumber n : ℝ) := by
+  sorry
+
+/-! ### Constructive recurrences and Seymour's Theorem (1974) -/
+
+theorem propertyBNumber_mul_le {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    propertyBNumber (a * b) ≤ propertyBNumber a * (propertyBNumber b) ^ a := by
+  sorry
+
+theorem propertyBNumber_odd_recurrence (k : ℕ) :
+    propertyBNumber (2 * k + 3) ≤ (2 * k + 3) * propertyBNumber (2 * k + 1) + 2 ^ (2 * k + 2) := by
+  sorry
+
+theorem propertyBNumber_even_recurrence (k : ℕ) :
+    propertyBNumber (2 * k + 4) ≤
+      (2 * k + 4) * propertyBNumber (2 * k + 2) + 3 * 2 ^ (2 * k + 2) := by
+  sorry
+
+theorem support_card_le_card_of_minimal_not_hasPropertyB {α : Type*} [DecidableEq α]
+    {F : Finset (Finset α)} (hnoB : ¬ F.HasPropertyB)
+    (hmin : ∀ e ∈ F, (F.erase e).HasPropertyB) :
+    (F.biUnion id).card ≤ F.card := by
+  sorry
+
+/-! ### Lovász Local Lemma and Erdős–Lovász (1975) -/
+
+theorem lovasz_local_lemma_asymmetric {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq ι]
+    {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1)
+    {I : Finset ι} {A : ι → Finset Ω} {Γ : ι → Finset ι} {x : ι → ℝ}
+    (hx0 : ∀ i ∈ I, 0 ≤ x i) (hx1 : ∀ i ∈ I, x i < 1)
+    (hΓ : ∀ i ∈ I, Γ i ⊆ I)
+    (hind : ∀ i ∈ I, ∀ T ⊆ I, i ∉ T → Disjoint T (Γ i) →
+      fprob μ (A i ∩ avoidAll A T) = fprob μ (A i) * fprob μ (avoidAll A T))
+    (hbound : ∀ i ∈ I, fprob μ (A i) ≤ x i * ∏ j ∈ Γ i, (1 - x j)) :
+    ∃ ω : Ω, ∀ i ∈ I, ω ∉ A i := by
+  sorry
+
+theorem lovasz_local_lemma_symmetric {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq ι]
+    {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1)
+    {I : Finset ι} {A : ι → Finset Ω} {Γ : ι → Finset ι}
+    {p : ℝ} {d : ℕ}
+    (hp0 : 0 ≤ p)
+    (hΓ : ∀ i ∈ I, Γ i ⊆ I)
+    (hdeg : ∀ i ∈ I, (Γ i).card ≤ d)
+    (hind : ∀ i ∈ I, ∀ T ⊆ I, i ∉ T → Disjoint T (Γ i) →
+      fprob μ (A i ∩ avoidAll A T) = fprob μ (A i) * fprob μ (avoidAll A T))
+    (hp : ∀ i ∈ I, fprob μ (A i) ≤ p)
+    (hcond : Real.exp 1 * p * ((d : ℝ) + 1) ≤ 1) :
+    ∃ ω : Ω, ∀ i ∈ I, ω ∉ A i := by
+  sorry
+
+theorem hasPropertyB_of_edge_inter_le_exp {α : Type*} [DecidableEq α]
+    {n d : ℕ} (hn : 1 ≤ n)
+    {F : Finset (Finset α)} (hunif : ∀ e ∈ F, e.card = n)
+    (hdeg : ∀ e ∈ F, ((F.erase e).filter fun e' => ¬ Disjoint e e').card ≤ d)
+    (hcond : Real.exp 1 * ((d : ℝ) + 1) ≤ (2 : ℝ) ^ (n - 1)) :
+    F.HasPropertyB := by
+  sorry
+
+theorem hasPropertyB_of_edge_inter_le_four {α : Type*} [DecidableEq α]
+    {n d : ℕ} (hn : 2 ≤ n)
+    {F : Finset (Finset α)} (hunif : ∀ e ∈ F, e.card = n)
+    (hdeg : ∀ e ∈ F, ((F.erase e).filter fun e' => ¬ Disjoint e e').card ≤ d)
+    (hcond : 4 * d ≤ 2 ^ (n - 1)) :
+    F.HasPropertyB := by
+  sorry
+
+/-! ### Radhakrishnan–Srinivasan (2000) and Cherkashin–Kozik (2015) -/
+
+theorem radhakrishnan_srinivasan_sharp {c : ℝ} (hc : c < Real.sqrt 2) :
+    ∀ᶠ n : ℕ in atTop,
+      c * Real.sqrt ((n : ℝ) / Real.log n) * (2 : ℝ) ^ (n - 1) < (propertyBNumber n : ℝ) := by
+  sorry
+
+theorem radhakrishnan_srinivasan_isBigO :
+    (fun n : ℕ => (2 : ℝ) ^ n * Real.sqrt ((n : ℝ) / Real.log n)) =O[atTop]
+      (fun n : ℕ => (propertyBNumber n : ℝ)) := by
+  sorry
+
+theorem cherkashin_kozik_rColor_isBigO {r : ℕ} (hr : 2 ≤ r) :
+    (fun n : ℕ => ((n : ℝ) / Real.log (n : ℝ)) ^ (((r : ℝ) - 1) / (r : ℝ)) * (r : ℝ) ^ n)
+      =O[atTop] (fun n : ℕ => (propertyBNumberR n r : ℝ)) := by
+  sorry
+
+theorem cherkashin_kozik_minChromaticEdges_isBigO {r : ℕ} (hr : 2 ≤ r) :
+    (fun n : ℕ => ((n : ℝ) / Real.log (n : ℝ)) ^ (((r : ℝ) - 1) / (r : ℝ)) * (r : ℝ) ^ n)
+      =O[atTop] (fun n : ℕ => ((Hypergraph.minChromaticEdges n (r + 1)).toNat : ℝ)) := by
+  sorry
+
+theorem cherkashin_kozik_local_isBigO {r : ℕ} (hr : 2 ≤ r) :
+    (fun n : ℕ => ((n : ℝ) / Real.log (n : ℝ)) ^ (((r : ℝ) - 1) / (r : ℝ)) * (r : ℝ) ^ n)
+      =O[atTop] (fun n : ℕ => (localColorabilityNumber n r : ℝ)) := by
+  sorry
+
+/-! ### Fixed-vertex numbers and structural bounds for $m(4)$ and $m(5)$ -/
+
+theorem fixedVertexPropertyBNumber_two_mul_sub_one {n : ℕ} (hn : 1 ≤ n) :
+    fixedVertexPropertyBNumber (2 * n - 1) n = (2 * n - 1).choose n := by
+  sorry
+
+theorem fixedVertexPropertyBNumber_two_mul {n : ℕ} (hn : 1 ≤ n) :
+    fixedVertexPropertyBNumber (2 * n) n = (2 * n - 1).choose n := by
+  sorry
+
+theorem propertyBNumber_four_bounds : 15 ≤ propertyBNumber 4 ∧ propertyBNumber 4 ≤ 23 := by
+  sorry
+
+theorem propertyBNumber_five_bounds : 26 ≤ propertyBNumber 5 ∧ propertyBNumber 5 ≤ 51 := by
+  sorry
+
+theorem minimal_four_uniform_counterexample_structure {α : Type*} [DecidableEq α]
+    {F : Finset (Finset α)} (hunif : ∀ e ∈ F, e.card = 4)
+    (hnoB : ¬ F.HasPropertyB) (hmin : ∀ e ∈ F, (F.erase e).HasPropertyB)
+    (hle22 : F.card ≤ 22) :
+    9 ≤ (F.biUnion id).card ∧
+    (F.biUnion id).card ≤ F.card ∧
+    15 ≤ F.card ∧
+    (∀ x ∈ F.biUnion id, 2 ≤ (F.filter fun e => x ∈ e).card) ∧
+    ((F.biUnion id).card ≤ 10 → 21 ≤ F.card) ∧
+    ((F.biUnion id).card ≤ 12 → 17 ≤ F.card) := by
   sorry
 
 end PropertyBNumber

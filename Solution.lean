@@ -3,10 +3,12 @@ module
 public import PropertyBThree
 
 /-!
-# Proved solution for $m(3) = 7$
+# Proved solutions for Property B and Erdős Problem #901
 
-Connects `PropertyBNumber.propertyBNumber_three` from `Challenge.lean` to the complete
-sorry-free proof in `PropertyBThree.Basic`.
+Connects all 34 statements in `Challenge.lean` to their complete, sorry-free proofs across the
+`PropertyBThree` library modules (`Basic`, `Erdos1963`, `ChromaticBridge`, `SeymourFour`,
+`FanoUniqueness`, `Erdos1964`, `PluharSchmidt`, `AbbottHanson`, `SeymourMinEdges`,
+`LovaszLocalLemma`, `RadhakrishnanSrinivasan`, `CherkashinKozik`, and `FourUniformReduction`).
 -/
 
 @[expose] public section
