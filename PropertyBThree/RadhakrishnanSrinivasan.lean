@@ -7,11 +7,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Random Greedy $r$-Colouring and Radhakrishnan–Srinivasan (2000)
+# Random Greedy $r$-Colouring and the Two-Colour Lower Bound
 
 This module formalizes the discrete birth-time random greedy $r$-colouring algorithm of
-Pluhár (2009) and Cherkashin–Kozik (2015) (`arXiv:1310.1368`), and derives the sharp
-Radhakrishnan–Srinivasan (2000) lower bound on $m(n)$:
+Pluhár (2009) and Cherkashin–Kozik (2015) (`arXiv:1310.1368`), and derives the improved-constant
+two-colour lower bound on $m(n)$ (whose asymptotic order $\Omega(2^n \sqrt{n / \ln n})$ was
+established by Radhakrishnan–Srinivasan (2000) and whose constant was improved by
+Cherkashin–Kozik (2015)):
 
 - **Lexicographic birth-time ordering (`lexRank`) and greedy $r$-colouring (`greedyColorR`):**
   for any birth-time assignment `t : Fin v → Fin M` (`M ≥ 1`), breaking ties deterministically by
@@ -26,9 +28,10 @@ Radhakrishnan–Srinivasan (2000) lower bound on $m(n)$:
 - **Cherkashin–Kozik finite criterion for Property B (`hasPropertyB_of_ck_two`):**
   for all `n ≥ 2`, `p ∈ (0, 1)`, and `k > 0`, if `k * (1 - p) ^ n + k ^ 2 * p < 1`, then every
   `n`-uniform hypergraph with at most `k * 2 ^ (n - 1)` edges has Property B.
-- **Radhakrishnan–Srinivasan (2000) sharp lower bound (`radhakrishnan_srinivasan_sharp`):**
+- **Two-colour lower bound in the range `c < √2` (`radhakrishnan_srinivasan_sharp`):**
   for every `c < Real.sqrt 2`, eventually
-  $$c \sqrt{\frac{n}{\ln n}} 2^{n - 1} < m(n).$$
+  $$c \sqrt{\frac{n}{\ln n}} 2^{n - 1} < m(n)$$
+  (asymptotic order: Radhakrishnan–Srinivasan 2000; improved constant: Cherkashin–Kozik 2015).
 - **Asymptotic bound (`radhakrishnan_srinivasan_isBigO`):**
   $$m(n) = \Omega\!\left(2^n \sqrt{\frac{n}{\ln n}}\right).$$
 -/
@@ -1000,8 +1003,9 @@ theorem log_le_two_mul_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ 2 * Real.sqr
     norm_num
   linarith
 
-/-- **Radhakrishnan–Srinivasan (2000), sharp constant (`c < √2`):**
-for every `c < Real.sqrt 2`, for all sufficiently large `n`,
+/-- **Two-colour lower bound (asymptotic order: Radhakrishnan–Srinivasan 2000; improved constant:
+Cherkashin–Kozik 2015):** proved here in the range `c < Real.sqrt 2`, for all sufficiently large
+`n`,
 $$c \sqrt{\frac{n}{\ln n}} 2^{n - 1} < m(n).$$ -/
 theorem radhakrishnan_srinivasan_sharp {c : ℝ} (hc : c < Real.sqrt 2) :
     ∀ᶠ n : ℕ in atTop,

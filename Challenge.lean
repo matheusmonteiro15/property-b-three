@@ -16,9 +16,11 @@ This Challenge states 21 landmark theorems from extremal hypergraph colouring th
 **Erdős Problem #901**, using the verbatim definitions from `google-deepmind/formal-conjectures`
 (`Finset.HasPropertyB`, `PropertyBNumber.propertyBNumber`, `Hypergraph.minChromaticEdges`):
 
-- **Cherkashin–Kozik (2015) & Radhakrishnan–Srinivasan (2000):** sharp bound
-  $m(n) > c \sqrt{n / \ln n}\, 2^{n - 1}$ for all $c < \sqrt{2}$, global $r$-colourability
-  $m(n, r) = \Omega((n / \ln n)^{(r - 1) / r} r^n)$, and local $r$-colourability
+- **Radhakrishnan–Srinivasan (2000) & Cherkashin–Kozik (2015):** two-colour lower bound of
+  order $\Omega(2^n \sqrt{n / \ln n})$ (asymptotic order established by Radhakrishnan–Srinivasan;
+  constant improved by Cherkashin–Kozik; formalized here in the range $c < \sqrt{2}$ for
+  $c \sqrt{n / \ln n}\, 2^{n - 1} < m(n)$), plus Cherkashin–Kozik's global $r$-colourability
+  bound $m(n, r) = \Omega((n / \ln n)^{(r - 1) / r} r^n)$ and local edge-degree bound
   $D(n, r) = \Omega((n / \ln n)^{(r - 1) / r} r^n)$ via the Asymmetric Lovász Local Lemma.
 - **Erdős (1963/1964), Pluhár (2009), Schmidt (1964), Erdős–Lovász (1975):**
   non-uniform and uniform lower bounds, exact asymptotic upper bound
@@ -206,8 +208,9 @@ theorem hasPropertyB_of_edge_inter_le_exp {α : Type*} [DecidableEq α] {n d : �
     (hdeg : ∀ e ∈ F, ((F.erase e).filter fun e' => ¬ Disjoint e e').card ≤ d)
     (hcond : Real.exp 1 * ((d : ℝ) + 1) ≤ (2 : ℝ) ^ (n - 1)) : F.HasPropertyB := by sorry
 
-/-- **Radhakrishnan–Srinivasan (2000) / Cherkashin–Kozik (2015, Theorem 1):** for every
-`c < √2`, eventually `c * √(n / ln n) * 2 ^ (n - 1) < m(n)`. -/
+/-- **Two-colour asymptotic lower bound (asymptotic order: Radhakrishnan–Srinivasan 2000;
+improved constant: Cherkashin–Kozik 2015):** formalized here in the range `c < √2`, showing
+eventually `c * √(n / ln n) * 2 ^ (n - 1) < m(n)`. -/
 theorem radhakrishnan_srinivasan_sharp {c : ℝ} (hc : c < Real.sqrt 2) :
     ∀ᶠ n : ℕ in atTop,
       c * Real.sqrt ((n : ℝ) / Real.log n) * (2 : ℝ) ^ (n - 1) < (propertyBNumber n : ℝ) := by

@@ -9,9 +9,11 @@ project:
     number m(n) = m(n, 2) surrounding Erdős Problem #901, matching the exact definitions in
     google-deepmind/formal-conjectures. Using a measure-theory-free discrete Fin M birth-time
     discretization of random greedy r-colouring together with a finite-space Asymmetric Lovász
-    Local Lemma, the formalization proves all three main theorems of Cherkashin–Kozik (2015):
-    the sharp Radhakrishnan–Srinivasan (2000) bound m(n) > c √(n / ln n) 2^(n - 1) for every
-    c < √2, the global r-colouring bound m(n, r) = Ω((n / ln n)^((r - 1) / r) r^n), and the
+    Local Lemma, the formalization proves the main theorems of Cherkashin–Kozik (2015):
+    the two-colour asymptotic lower bound of order Ω(2^n √(n / ln n)) (originating with
+    Radhakrishnan–Srinivasan (2000), with an improved constant proved by Cherkashin–Kozik
+    (2015), established here in the range m(n) > c √(n / ln n) 2^(n - 1) for every c < √2),
+    the global r-colouring bound m(n, r) = Ω((n / ln n)^((r - 1) / r) r^n), and the
     local edge-degree bound D(n, r) = Ω((n / ln n)^((r - 1) / r) r^n). It also formalizes
     Erdős's (1964) exact asymptotic upper bound m(n) ≤ (1 + o(1)) (e ln 2 / 4) n^2 2^n,
     Erdős (1963), Schmidt (1964), Abbott–Moser (1964), Abbott–Hanson (1969), Seymour's
@@ -43,10 +45,11 @@ sources:
     license: "unknown"
     author_endorsement: "not-contacted"
     note: >-
-      Primary source for Theorems 1, 2, and 3: random greedy r-colouring proof of
-      Radhakrishnan–Srinivasan (c < √2), global r-colouring bound m(n, r), and local
-      edge-degree bound D(n, r) via the Asymmetric Lovász Local Lemma. Formalized here by
-      discretizing birth times on Fin M and taking M → ∞ without MeasureTheory.
+      Primary source for the random greedy r-colouring proofs formalized here: the improved-constant
+      two-colour lower bound on m(n) (proved here in the range c < √2 for
+      c √(n / ln n) 2^(n - 1) < m(n)), the global r-colouring bound m(n, r), and the local
+      edge-degree bound D(n, r) via the Asymmetric Lovász Local Lemma. Formalized by discretizing
+      birth times on Fin M and taking M → ∞ without MeasureTheory.
   - title: "Improved bounds and algorithms for hypergraph 2-coloring"
     authors:
       - "Jaikumar Radhakrishnan"
@@ -57,8 +60,10 @@ sources:
     license: "unknown"
     author_endorsement: "not-contacted"
     note: >-
-      Establishes the best known asymptotic lower bound m(n) = Ω(2^n √(n / ln n)) with sharp
-      constant c < √2; proved here via Cherkashin–Kozik's random greedy colouring analysis.
+      Establishes the asymptotic order m(n) = Ω(2^n √(n / ln n)) of the best known lower bound
+      for Property B; the improved constant is due to Cherkashin–Kozik (2015), whose random
+      greedy colouring analysis is used here to prove the range c < √2 for
+      c √(n / ln n) 2^(n - 1) < m(n).
   - title: "On a combinatorial problem, II"
     authors:
       - "Paul Erdős"
@@ -153,8 +158,9 @@ related_formalizations:
     note: >-
       Independent Lean 4 formalization of Erdős Problem #629 (list chromatic number of bipartite
       graphs n(k), including the Radhakrishnan–Srinivasan lower bound for n(k)). Our development
-      independently formalizes the sharp c < √2 Property B constant, general r-colouring
-      m(n, r), local LLL threshold D(n, r), and Erdős (1964) directly for Erdős Problem #901.
+      independently formalizes the Cherkashin–Kozik improved-constant Property B lower bound (in
+      the range c < √2), general r-colouring m(n, r), local LLL threshold D(n, r), and Erdős
+      (1964) directly for Erdős Problem #901.
   - id: "https://www.isa-afp.org/entries/Lovasz_Local.html"
     relationship: "independent"
     note: >-
@@ -299,11 +305,11 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "e * (d + 1) ≤ 2^(n - 1) implies Property B when every edge meets ≤ d other edges."
-    - source: "Radhakrishnan–Srinivasan (2000) / Cherkashin–Kozik (2015, Theorem 1)"
+    - source: "Radhakrishnan–Srinivasan (2000) asymptotic order; Cherkashin–Kozik (2015) improved constant"
       lean: "PropertyBNumber.radhakrishnan_srinivasan_sharp"
       module: "Challenge"
       status: "proved"
-      note: "Sharp constant c < √2: eventually c * √(n / ln n) * 2^(n - 1) < m(n)."
+      note: "Formalized lower bound proved in the range c < √2: eventually c * √(n / ln n) * 2^(n - 1) < m(n)."
     - source: "Cherkashin–Kozik (2015, Theorem 2), global r-colouring bound"
       lean: "PropertyBNumber.cherkashin_kozik_rColor_isBigO"
       module: "Challenge"
